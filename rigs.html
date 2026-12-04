@@ -58,6 +58,16 @@ function fmtHash(ghs) {
   if (ghs == null) return DASH;
   return ghs >= 1000 ? (ghs / 1000).toFixed(2) + ' TH/s' : ghs.toFixed(1) + ' GH/s';
 }
+// Difficulty mit Einheit (k, M, G, T, P). AxeOS liefert je nach Version Zahl oder schon formatierten String.
+function fmtDiff(v) {
+  if (v == null || v === '') return DASH;
+  const n = Number(v);
+  if (!isFinite(n)) return String(v);
+  const units = ['', 'k', 'M', 'G', 'T', 'P', 'E'];
+  let i = 0, x = n;
+  while (x >= 1000 && i < units.length - 1) { x /= 1000; i++; }
+  return (i ? x.toFixed(2) : x.toFixed(0)) + (units[i] ? ' ' + units[i] : '');
+}
 function fmtUptime(s) {
   if (!s) return DASH;
   const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
@@ -99,7 +109,7 @@ function renderCard(ip, d, err) {
       <tr><td>Temperatur</td><td class="v">${d.temp != null ? d.temp.toFixed(1) + DEG : DASH}</td></tr>
       <tr><td>Leistung</td><td class="v">${d.power != null ? d.power.toFixed(1) + ' W' : DASH}</td></tr>
       <tr><td>Shares ok / abgelehnt</td><td class="v">${d.sharesAccepted ?? DASH} / ${d.sharesRejected ?? DASH}</td></tr>
-      <tr><td>Best Diff</td><td class="v">${esc(d.bestDiff ?? DASH)}</td></tr>
+      <tr><td>Best Diff</td><td class="v">${esc(fmtDiff(d.bestDiff))}</td></tr>
       <tr><td>Uptime</td><td class="v">${fmtUptime(d.uptimeSeconds)}</td></tr>
     </table>
   </div>`;
